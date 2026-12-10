@@ -1,0 +1,32 @@
+# Build output and local machine files
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+dist/
+
+# Never commit ROMs, patches for real games, saves or keystores
+*.sfc
+*.smc
+*.gba
+*.gb
+*.gbc
+*.nes
+*.ws
+*.wsc
+*.zip
+*.srm
+*.state
+*.jks
+*.keystore
+
+# Emulator cores are downloaded with tools/fetch-cores.sh, not committed
+app/src/main/jniLibs/
+
+# Private material: handoff kit, site plugin, test screenshots with game content
+docs/handoff/
+docs/*.png
+site/

@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.GTPlayer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gt_bg</item>
+        <item name="android:statusBarColor">@color/gt_bg</item>
+    </style>
+    <style name="Theme.GTPlayer.Play" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gt_play_bg</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>
