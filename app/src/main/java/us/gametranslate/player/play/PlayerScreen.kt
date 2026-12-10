@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -490,51 +492,62 @@ private fun PlayerMenu(
     onSpeed: (Int) -> Unit,
     onDismiss: () -> Unit, onQuit: () -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        val shape = RoundedCornerShape(12.dp)
-        Column(
-            Modifier.width(320.dp).clip(shape).background(theme.panel).border(3.dp, theme.tool, shape)
-                .verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text("Save slot", color = theme.panelText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (s in 1..4) {
-                    val on = controller.slot == s
-                    val sh = RoundedCornerShape(8.dp)
-                    Box(
-                        Modifier.size(64.dp, 44.dp).clip(sh)
-                            .background(if (on) theme.tool else theme.panelText.copy(alpha = 0.08f))
-                            .border(if (on) 3.dp else 1.dp, if (on) theme.panelText else theme.panelText.copy(alpha = 0.3f), sh)
-                            .clickable { controller.slot = s },
-                        contentAlignment = Alignment.Center,
-                    ) { Text("$s", color = if (on) theme.panel else theme.panelText, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val shape = RoundedCornerShape(14.dp)
+        Box(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.widthIn(max = 640.dp).fillMaxWidth().clip(shape).background(theme.panel).border(3.dp, theme.tool, shape)
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text("GAME MENU", color = theme.tool, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 1.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    // Left: options
+                    Column(Modifier.weight(1.25f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MenuLabel("Save slot", theme)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (s in 1..4) Choice("$s", controller.slot == s, theme, Modifier.weight(1f)) { controller.slot = s }
+                        }
+                        MenuLabel("Fast forward speed", theme, Modifier.padding(top = 6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AppSettings.FAST_SPEEDS.forEach { sp ->
+                                Choice("×$sp", controller.fastSpeed == sp, theme, Modifier.weight(1f)) { onSpeed(sp) }
+                            }
+                        }
+                        MenuLabel("Controller theme · ${theme.name}", theme, Modifier.padding(top = 6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ControllerTheme.all.forEach { th ->
+                                ThemeSwatch(th, th.id == theme.id, Modifier.weight(1f).height(42.dp)) { onTheme(th) }
+                            }
+                        }
+                    }
+                    // Right: actions
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MenuRow("Resume", theme, primary = true, onClick = onDismiss)
+                        MenuRow("Edit layout", theme, onClick = onEdit)
+                        MenuRow("Reset game", theme) { controller.reset(); onDismiss() }
+                        MenuRow("Quit game", theme) { onDismiss(); onQuit() }
+                    }
                 }
             }
-            Text("Fast forward speed", color = theme.panelText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AppSettings.FAST_SPEEDS.forEach { sp ->
-                    val on = controller.fastSpeed == sp
-                    val sh = RoundedCornerShape(8.dp)
-                    Box(
-                        Modifier.size(48.dp, 40.dp).clip(sh)
-                            .background(if (on) theme.tool else theme.panelText.copy(alpha = 0.08f))
-                            .border(if (on) 3.dp else 1.dp, if (on) theme.panelText else theme.panelText.copy(alpha = 0.3f), sh)
-                            .clickable { onSpeed(sp) },
-                        contentAlignment = Alignment.Center,
-                    ) { Text("×$sp", color = if (on) theme.panel else theme.panelText, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
-                }
-            }
-            Text("Controller theme", color = theme.panelText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ControllerTheme.all.forEach { th -> ThemeSwatch(th, th.id == theme.id, Modifier.size(64.dp, 44.dp)) { onTheme(th) } }
-            }
-            Text(theme.name, color = theme.panelText.copy(alpha = 0.7f), fontSize = 12.sp)
-            MenuRow("Edit layout", theme, onEdit)
-            MenuRow("Reset game", theme) { controller.reset(); onDismiss() }
-            MenuRow("Quit game", theme) { onDismiss(); onQuit() }
         }
     }
+}
+
+@Composable
+private fun MenuLabel(text: String, theme: ControllerTheme, modifier: Modifier = Modifier) =
+    Text(text, modifier, color = theme.panelText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+
+@Composable
+private fun Choice(label: String, on: Boolean, theme: ControllerTheme, modifier: Modifier, onClick: () -> Unit) {
+    val sh = RoundedCornerShape(8.dp)
+    Box(
+        modifier.height(42.dp).clip(sh)
+            .background(if (on) theme.tool else theme.panelText.copy(alpha = 0.08f))
+            .border(if (on) 3.dp else 1.dp, if (on) theme.panelText else theme.panelText.copy(alpha = 0.3f), sh)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = if (on) theme.panel else theme.panelText, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp) }
 }
 
 /** Small preview of a theme: its background with the d-pad colour and the A button. */
@@ -556,11 +569,13 @@ fun ThemeSwatch(th: ControllerTheme, on: Boolean, modifier: Modifier, onClick: (
 }
 
 @Composable
-private fun MenuRow(label: String, theme: ControllerTheme, onClick: () -> Unit) {
+private fun MenuRow(label: String, theme: ControllerTheme, primary: Boolean = false, onClick: () -> Unit) {
     val sh = RoundedCornerShape(8.dp)
     Box(
-        Modifier.width(288.dp).height(48.dp).clip(sh).border(1.dp, theme.panelText.copy(alpha = 0.3f), sh).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().height(46.dp).clip(sh)
+            .background(if (primary) theme.tool else Color.Transparent)
+            .border(1.dp, if (primary) theme.tool else theme.panelText.copy(alpha = 0.3f), sh).clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
-    ) { Text(label, color = theme.panelText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+    ) { Text(label, color = if (primary) theme.panel else theme.panelText, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
 }
