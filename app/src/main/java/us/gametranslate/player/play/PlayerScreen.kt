@@ -89,6 +89,7 @@ private val LocalBuzz = staticCompositionLocalOf<() -> Unit> { {} }
 fun PlayerScreen(
     system: GameSystem, retroView: GLRetroView, controller: PlayerController, onQuit: () -> Unit,
     store: LayoutStore, opacity: Float = 1f, haptics: Boolean = true, onFastSpeed: (Int) -> Unit = {},
+    onShowFps: (Boolean) -> Unit = {},
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -118,6 +119,7 @@ fun PlayerScreen(
 
             Box(Modifier.align(Alignment.Center).size(gameW.dp, gameH.dp).clip(RoundedCornerShape(4.dp))) {
                 AndroidView(factory = { retroView }, modifier = Modifier.fillMaxSize())
+                if (controller.showFps) FpsBadge(controller, Modifier.align(Alignment.TopStart).padding(6.dp))
                 controller.notice?.takeIf { !editing }?.let { NoticeBar(it, controller::undoLast, Modifier.align(Alignment.BottomCenter)) }
                 if (editing) EditBar(
                     selected, layout,
@@ -150,6 +152,7 @@ fun PlayerScreen(
             controller, theme,
             onTheme = { theme = it; store.themeId = it.id },
             onSpeed = { controller.changeFastSpeed(it); onFastSpeed(it) },
+            onFps = { controller.showFps = it; onShowFps(it) },
             onEdit = { menuOpen = false; controlsVisible = true; editing = true },
             onDismiss = { menuOpen = false }, onQuit = onQuit,
         )
@@ -490,6 +493,7 @@ private fun EditBar(
 private fun PlayerMenu(
     controller: PlayerController, theme: ControllerTheme, onTheme: (ControllerTheme) -> Unit, onEdit: () -> Unit,
     onSpeed: (Int) -> Unit,
+    onFps: (Boolean) -> Unit,
     onDismiss: () -> Unit, onQuit: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -524,6 +528,7 @@ private fun PlayerMenu(
                     // Right: actions
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         MenuRow("Resume", theme, primary = true, onClick = onDismiss)
+                        MenuRow(if (controller.showFps) "Show FPS: On" else "Show FPS: Off", theme) { onFps(!controller.showFps) }
                         MenuRow("Edit layout", theme, onClick = onEdit)
                         MenuRow("Reset game", theme) { controller.reset(); onDismiss() }
                         MenuRow("Quit game", theme) { onDismiss(); onQuit() }
@@ -532,6 +537,19 @@ private fun PlayerMenu(
             }
         }
     }
+}
+
+/** Frames per second, top-left over the game. Shows the speed too while fast forward is on. */
+@Composable
+private fun FpsBadge(controller: PlayerController, modifier: Modifier) {
+    val text = buildString {
+        append("${controller.fps} FPS")
+        if (controller.fastForward) append(" · ×${controller.fastSpeed}")
+    }
+    Text(
+        text, modifier.clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 6.dp, vertical = 2.dp),
+        color = Color(0xFF7CFC9A), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+    )
 }
 
 @Composable

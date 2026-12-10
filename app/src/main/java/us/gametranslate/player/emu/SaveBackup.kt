@@ -22,6 +22,10 @@ class AppSettings(context: Context) {
         get() = prefs.getInt("fast_speed", 2).let { s -> FAST_SPEEDS.firstOrNull { it == s } ?: 2 }
         set(v) = prefs.edit().putInt("fast_speed", v.coerceIn(2, 10)).apply()
 
+    var showFps: Boolean
+        get() = prefs.getBoolean("show_fps", false)
+        set(v) = prefs.edit().putBoolean("show_fps", v).apply()
+
     var haptics: Boolean
         get() = prefs.getBoolean("haptics", true)
         set(v) = prefs.edit().putBoolean("haptics", v).apply()

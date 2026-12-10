@@ -144,6 +144,8 @@ fun SettingsTab(model: AppModel, onOfflinePatch: () -> Unit) {
         }
         Text("The Fast forward button runs the game at this speed. You can change it in the game menu too.",
             fontSize = 12.sp, lineHeight = 17.sp, color = GtColors.TextSub)
+        var fpsOn by remember { mutableStateOf(settings.showFps) }
+        ToggleRow("Show FPS", "Frames per second in the corner of the game screen.", fpsOn) { fpsOn = it; settings.showFps = it }
         ToggleRow("Vibrate on press", "A short buzz when you touch a game button.", haptics) { haptics = it; settings.haptics = it }
     }
 

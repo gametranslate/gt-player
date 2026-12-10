@@ -18,7 +18,7 @@ Pick a translation from the site's catalog, add **your own copy** of the origina
 - **My games**: translated games are kept inside the app. The original ROM is kept too, so a newer patch version can be applied with one tap (**Update**) without picking the file again. In-game saves carry over.
 - **Player** built on libretro cores, landscape, touch controls laid out per system, original aspect ratio (SNES 8:7, GBA 3:2, GB 10:9…).
   - Save to 4 slots, **Load needs a 0.5 s hold** so you can't load by accident, and every save or load can be undone for 5 seconds.
-  - Fast forward at ×2, ×4, ×6, ×8 or ×10 (set in Settings or the game menu), hide the controls, Bluetooth and USB gamepads.
+  - Fast forward at ×2, ×4, ×6, ×8 or ×10 (set in Settings or the game menu), optional FPS counter, hide the controls, Bluetooth and USB gamepads.
 - **Controller themes and your own layout**: 4 retro themes (Night Gold, Classic Gray, Super 16, Famicom Red). In a game, open the menu and choose **Edit layout** to drag and resize every control; each system keeps its own layout. Layouts can be exported to a file and imported, to share them.
 - **Settings**: controller theme, export / import / reset layouts, controls opacity, vibrate on press, back up and restore all saves to one zip file.
 - No ads, no analytics, no tracking. Only the `INTERNET` permission; files are picked with the Android file picker, with no storage permission.

@@ -65,6 +65,7 @@ class PlayerActivity : ComponentActivity() {
         lifecycleScope.launch {
             retroView.getGLRetroEvents().collect {
                 if (it is GLRetroView.GLRetroEvents.SurfaceCreated) gameReady = true
+                else if (it is GLRetroView.GLRetroEvents.FrameRendered) controller.onFrame()
             }
         }
         lifecycleScope.launch {
@@ -82,6 +83,10 @@ class PlayerActivity : ComponentActivity() {
 
         val settings = AppSettings(this)
         controller.changeFastSpeed(settings.fastSpeed)
+        controller.showFps = settings.showFps
+        lifecycleScope.launch {
+            while (true) { kotlinx.coroutines.delay(1000); controller.tickFps() }
+        }
         setContent {
             GtTheme {
                 PlayerScreen(
@@ -93,6 +98,7 @@ class PlayerActivity : ComponentActivity() {
                     opacity = settings.controlsOpacity,
                     haptics = settings.haptics,
                     onFastSpeed = { settings.fastSpeed = it },
+                    onShowFps = { settings.showFps = it },
                 )
             }
         }

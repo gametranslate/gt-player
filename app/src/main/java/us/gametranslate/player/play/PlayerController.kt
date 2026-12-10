@@ -38,6 +38,14 @@ class PlayerController(
     var notice by mutableStateOf<Notice?>(null)
         private set
 
+    /** FPS counter: frames drawn in the last second, shown when [showFps] is on. */
+    var showFps by mutableStateOf(false)
+    var fps by mutableIntStateOf(0)
+        private set
+    private val frames = java.util.concurrent.atomic.AtomicInteger()
+    fun onFrame() { frames.incrementAndGet() }
+    fun tickFps() { fps = frames.getAndSet(0) }
+
     private companion object { const val MIN_PRESS_MS = 60L }
 
     private var undo: (suspend () -> Unit)? = null
