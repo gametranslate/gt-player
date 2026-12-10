@@ -26,6 +26,15 @@ class PlayerController(
     var slot by mutableIntStateOf(1)
     var fastForward by mutableStateOf(false)
         private set
+    /** Speed used while fast forward is on (2..10). */
+    var fastSpeed by mutableIntStateOf(2)
+        private set
+
+    /** Changes the speed; applies at once if fast forward is on. */
+    fun changeFastSpeed(s: Int) {
+        fastSpeed = s.coerceIn(2, 10)
+        if (fastForward) view.frameSpeed = fastSpeed
+    }
     var notice by mutableStateOf<Notice?>(null)
         private set
 
@@ -56,7 +65,7 @@ class PlayerController(
 
     fun toggleFastForward() {
         fastForward = !fastForward
-        view.frameSpeed = if (fastForward) 2 else 1
+        view.frameSpeed = if (fastForward) fastSpeed else 1
     }
 
     /** Tap to save. The previous content of the slot is kept so the save can be undone. */

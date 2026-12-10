@@ -5,6 +5,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -126,6 +128,22 @@ fun SettingsTab(model: AppModel, onOfflinePatch: () -> Unit) {
                 inactiveTrackColor = GtColors.Panel2, activeTickColor = GtColors.OnYellow, inactiveTickColor = GtColors.GoldDim),
         )
         Text("Lower it to see more of the game behind the buttons.", fontSize = 12.sp, color = GtColors.TextSub)
+        var fast by remember { mutableStateOf(settings.fastSpeed) }
+        Text("Fast forward speed", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AppSettings.FAST_SPEEDS.forEach { sp ->
+                val on = fast == sp
+                androidx.compose.foundation.layout.Box(
+                    Modifier.weight(1f).height(40.dp).clip(R8)
+                        .background(if (on) GtColors.Yellow else GtColors.Panel2)
+                        .border(2.dp, if (on) GtColors.OnYellow else GtColors.GoldDim, R8)
+                        .clickable { fast = sp; settings.fastSpeed = sp },
+                    contentAlignment = Alignment.Center,
+                ) { Text("×$sp", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (on) GtColors.OnYellow else GtColors.Cream) }
+            }
+        }
+        Text("The Fast forward button runs the game at this speed. You can change it in the game menu too.",
+            fontSize = 12.sp, lineHeight = 17.sp, color = GtColors.TextSub)
         ToggleRow("Vibrate on press", "A short buzz when you touch a game button.", haptics) { haptics = it; settings.haptics = it }
     }
 

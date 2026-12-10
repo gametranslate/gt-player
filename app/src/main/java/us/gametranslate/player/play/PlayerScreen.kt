@@ -67,6 +67,7 @@ import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import us.gametranslate.player.emu.GameSystem
+import us.gametranslate.player.emu.AppSettings
 import us.gametranslate.player.ui.Glyph
 import us.gametranslate.player.ui.GlyphIcon
 import kotlin.math.abs
@@ -85,7 +86,7 @@ private val LocalBuzz = staticCompositionLocalOf<() -> Unit> { {} }
 @Composable
 fun PlayerScreen(
     system: GameSystem, retroView: GLRetroView, controller: PlayerController, onQuit: () -> Unit,
-    store: LayoutStore, opacity: Float = 1f, haptics: Boolean = true,
+    store: LayoutStore, opacity: Float = 1f, haptics: Boolean = true, onFastSpeed: (Int) -> Unit = {},
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -146,6 +147,7 @@ fun PlayerScreen(
         if (menuOpen) PlayerMenu(
             controller, theme,
             onTheme = { theme = it; store.themeId = it.id },
+            onSpeed = { controller.changeFastSpeed(it); onFastSpeed(it) },
             onEdit = { menuOpen = false; controlsVisible = true; editing = true },
             onDismiss = { menuOpen = false }, onQuit = onQuit,
         )
@@ -200,7 +202,7 @@ private fun ControlContent(
         Control.Face -> FaceButtons(u, system.hasXY, controller::key)
         Control.Save -> Tool("Save", Glyph.Save, 88f, u, onClick = { controller.save() })
         Control.Load -> HoldTool("Load", Glyph.Load, 88f, u, onHeld = { controller.load() })
-        Control.Fast -> Tool(if (controller.fastForward) "Fast forward on" else "Fast forward ×2", Glyph.Fast, 184f, u,
+        Control.Fast -> Tool(if (controller.fastForward) "Fast ×${controller.fastSpeed} on" else "Fast forward ×${controller.fastSpeed}", Glyph.Fast, 184f, u,
             active = controller.fastForward, onClick = { controller.toggleFastForward() })
     }
 }
@@ -485,6 +487,7 @@ private fun EditBar(
 @Composable
 private fun PlayerMenu(
     controller: PlayerController, theme: ControllerTheme, onTheme: (ControllerTheme) -> Unit, onEdit: () -> Unit,
+    onSpeed: (Int) -> Unit,
     onDismiss: () -> Unit, onQuit: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
@@ -506,6 +509,20 @@ private fun PlayerMenu(
                             .clickable { controller.slot = s },
                         contentAlignment = Alignment.Center,
                     ) { Text("$s", color = if (on) theme.panel else theme.panelText, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+                }
+            }
+            Text("Fast forward speed", color = theme.panelText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                AppSettings.FAST_SPEEDS.forEach { sp ->
+                    val on = controller.fastSpeed == sp
+                    val sh = RoundedCornerShape(8.dp)
+                    Box(
+                        Modifier.size(48.dp, 40.dp).clip(sh)
+                            .background(if (on) theme.tool else theme.panelText.copy(alpha = 0.08f))
+                            .border(if (on) 3.dp else 1.dp, if (on) theme.panelText else theme.panelText.copy(alpha = 0.3f), sh)
+                            .clickable { onSpeed(sp) },
+                        contentAlignment = Alignment.Center,
+                    ) { Text("×$sp", color = if (on) theme.panel else theme.panelText, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
                 }
             }
             Text("Controller theme", color = theme.panelText, fontWeight = FontWeight.Bold, fontSize = 15.sp)

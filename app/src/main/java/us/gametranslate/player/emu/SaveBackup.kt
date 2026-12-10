@@ -17,9 +17,16 @@ class AppSettings(context: Context) {
         get() = prefs.getFloat("controls_opacity", 1f)
         set(v) = prefs.edit().putFloat("controls_opacity", v.coerceIn(0.3f, 1f)).apply()
 
+    /** Fast forward speed: 2, 4, 6, 8 or 10 times normal. */
+    var fastSpeed: Int
+        get() = prefs.getInt("fast_speed", 2).let { s -> FAST_SPEEDS.firstOrNull { it == s } ?: 2 }
+        set(v) = prefs.edit().putInt("fast_speed", v.coerceIn(2, 10)).apply()
+
     var haptics: Boolean
         get() = prefs.getBoolean("haptics", true)
         set(v) = prefs.edit().putBoolean("haptics", v).apply()
+
+    companion object { val FAST_SPEEDS = listOf(2, 4, 6, 8, 10) }
 }
 
 /**

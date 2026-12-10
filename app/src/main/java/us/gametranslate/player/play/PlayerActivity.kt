@@ -81,6 +81,7 @@ class PlayerActivity : ComponentActivity() {
         }
 
         val settings = AppSettings(this)
+        controller.changeFastSpeed(settings.fastSpeed)
         setContent {
             GtTheme {
                 PlayerScreen(
@@ -91,6 +92,7 @@ class PlayerActivity : ComponentActivity() {
                     store = LayoutStore(this),
                     opacity = settings.controlsOpacity,
                     haptics = settings.haptics,
+                    onFastSpeed = { settings.fastSpeed = it },
                 )
             }
         }
