@@ -88,6 +88,7 @@ class PlayerActivity : ComponentActivity() {
                     retroView = retroView,
                     controller = controller,
                     onQuit = { finish() },
+                    store = LayoutStore(this),
                     opacity = settings.controlsOpacity,
                     haptics = settings.haptics,
                 )

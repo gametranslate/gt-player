@@ -8,6 +8,8 @@ Pick a translation from the site's catalog, add **your own copy** of the origina
 |---|---|---|---|---|
 | ![Library](docs/screenshots/library.png) | ![My games](docs/screenshots/my-games.png) | ![Settings](docs/screenshots/settings.png) | ![Wrong ROM](docs/screenshots/wrong-rom.png) | ![Right ROM](docs/screenshots/right-rom.png) |
 
+![Controller themes](docs/screenshots/controller-themes.png)
+
 ## Features
 
 - **Translation catalog** from gametranslate.us: search, filter by system, card art, "Add your ROM" / "Ready to play" / "Update" status.
@@ -17,7 +19,8 @@ Pick a translation from the site's catalog, add **your own copy** of the origina
 - **Player** built on libretro cores, landscape, touch controls laid out per system, original aspect ratio (SNES 8:7, GBA 3:2, GB 10:9…).
   - Save to 4 slots, **Load needs a 0.5 s hold** so you can't load by accident, and every save or load can be undone for 5 seconds.
   - Fast forward ×2, hide the controls, Bluetooth and USB gamepads.
-- **Settings**: controls opacity, vibrate on press, back up and restore all saves to one zip file.
+- **Controller themes and your own layout**: 4 retro themes (Night Gold, Classic Gray, Super 16, Famicom Red). In a game, open the menu and choose **Edit layout** to drag and resize every control; each system keeps its own layout. Layouts can be exported to a file and imported, to share them.
+- **Settings**: controller theme, export / import / reset layouts, controls opacity, vibrate on press, back up and restore all saves to one zip file.
 - No ads, no analytics, no tracking. Only the `INTERNET` permission; files are picked with the Android file picker, with no storage permission.
 
 ## Systems

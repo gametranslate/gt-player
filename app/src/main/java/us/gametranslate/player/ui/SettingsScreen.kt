@@ -42,6 +42,10 @@ import us.gametranslate.player.emu.AppSettings
 import us.gametranslate.player.emu.RomStore
 import us.gametranslate.player.emu.SaveBackup
 import us.gametranslate.player.play.PlayerActivity
+import us.gametranslate.player.play.ControllerTheme
+import us.gametranslate.player.play.LayoutStore
+import us.gametranslate.player.play.ThemeSwatch
+import androidx.compose.foundation.layout.height
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -65,6 +69,33 @@ fun SettingsTab(model: AppModel, onOfflinePatch: () -> Unit) {
         scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { SaveBackup.export(context, u) } }
             toast(r.fold({ "Backed up ${it.files} save files" }, { "Backup failed: ${it.message}" }))
+        }
+    }
+    val layouts = remember { LayoutStore(context) }
+    var themeId by remember { mutableStateOf(layouts.themeId) }
+    var confirmResetLayouts by remember { mutableStateOf(false) }
+    val exportLayouts = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u ->
+        u ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(u, "wt")!!.use { it.write(layouts.export().toByteArray()) } }
+            }
+            toast(r.fold({ "Layouts exported" }, { "Export failed: ${it.message}" }))
+        }
+    }
+    val importLayouts = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        u ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = context.contentResolver.openInputStream(u)!!.use { s ->
+                        val b = s.readBytes(); require(b.size < 256 * 1024) { "File too large" }; String(b)
+                    }
+                    layouts.import(text)
+                }
+            }
+            themeId = layouts.themeId
+            toast(r.fold({ "Imported layouts for $it systems" }, { "Import failed: ${it.message}" }))
         }
     }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> restoreUri = u }
@@ -96,6 +127,24 @@ fun SettingsTab(model: AppModel, onOfflinePatch: () -> Unit) {
         )
         Text("Lower it to see more of the game behind the buttons.", fontSize = 12.sp, color = GtColors.TextSub)
         ToggleRow("Vibrate on press", "A short buzz when you touch a game button.", haptics) { haptics = it; settings.haptics = it }
+    }
+
+    PixelHeading("CONTROLLER THEME", modifier = Modifier.padding(top = 4.dp))
+    Section {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ControllerTheme.all.forEach { th ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ThemeSwatch(th, th.id == themeId, Modifier.fillMaxWidth().height(48.dp)) { themeId = th.id; layouts.themeId = th.id }
+                    Text(th.name, fontSize = 11.sp, fontWeight = if (th.id == themeId) FontWeight.Bold else FontWeight.Normal,
+                        color = if (th.id == themeId) GtColors.Cream else GtColors.TextSub, maxLines = 1)
+                }
+            }
+        }
+        Text("To move or resize buttons, start a game, open the menu and choose Edit layout. Each system keeps its own layout.",
+            fontSize = 12.sp, lineHeight = 17.sp, color = GtColors.TextSub)
+        SecondaryButton("Export layouts", icon = Glyph.Save) { exportLayouts.launch("gt-player-layouts.json") }
+        SecondaryButton("Import layouts", icon = Glyph.Load) { importLayouts.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+        SecondaryButton("Reset layouts") { confirmResetLayouts = true }
     }
 
     PixelHeading("SAVES", modifier = Modifier.padding(top = 4.dp))
@@ -151,6 +200,17 @@ fun SettingsTab(model: AppModel, onOfflinePatch: () -> Unit) {
                 }) { Text("Restore", color = GtColors.Yellow, fontWeight = FontWeight.Bold) }
             },
             dismissButton = { TextButton({ restoreUri = null }) { Text("Cancel", color = GtColors.Cream) } },
+        )
+    }
+    if (confirmResetLayouts) {
+        AlertDialog(
+            onDismissRequest = { confirmResetLayouts = false },
+            containerColor = GtColors.Panel, titleContentColor = GtColors.Cream, textContentColor = GtColors.TextSub,
+            title = { Text("Reset layouts?") },
+            text = { Text("Every system goes back to the default button layout. Export your layouts first if you want to keep them.") },
+            confirmButton = { TextButton({ layouts.resetAll(); confirmResetLayouts = false; toast("Layouts reset") }) {
+                Text("Reset", color = GtColors.WarnFg, fontWeight = FontWeight.Bold) } },
+            dismissButton = { TextButton({ confirmResetLayouts = false }) { Text("Cancel", color = GtColors.Cream) } },
         )
     }
     if (showLicenses) {
